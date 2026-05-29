@@ -127,9 +127,9 @@ help:
 	@if [ "$(GOPATH)" = "" ]; then \
 		$(call WARNING,GOPATH is not set. Defaulting to $(HOME)/go.); \
 	fi
-	@if ! echo $$PATH | grep -q "$(GOPATH)/bin"; then \
+	@if ! grep -qxF 'export PATH=$${PATH}:$(GOPATH)/bin' ~/.bashrc 2>/dev/null; then \
 		$(call INFO,Adding $(GOPATH)/bin to PATH via ~/.bashrc...); \
-		grep -qxF 'export PATH=$${PATH}:$(GOPATH)/bin' ~/.bashrc || echo 'export PATH=$${PATH}:$(GOPATH)/bin' >> ~/.bashrc; \
+		echo 'export PATH=$${PATH}:$(GOPATH)/bin' >> ~/.bashrc; \
 		$(call SUCCESS,Updated PATH to include $(GOPATH)/bin. Please run 'source ~/.bashrc' or restart your shell to apply changes.); \
 	fi
 
@@ -350,7 +350,7 @@ build-dev: .validate_go_installed
 	go build -o $(LOCAL_BIN)$(MODULE_NAME) .
 
 ex:
-	@$(MODULE_NAME) $(filter-out $@,$(MAKECMDGOALS))
+	@$(LOCAL_BIN)$(MODULE_NAME) $(filter-out $@,$(MAKECMDGOALS))
 
 tree:
 	@$(call INFO,Printing project structure to treefile...)
